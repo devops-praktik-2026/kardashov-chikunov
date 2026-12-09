@@ -8,11 +8,6 @@
 """
 
 import pytest
-from fastapi.testclient import TestClient
-
-from orders.main import app
-
-client = TestClient(app)
 
 
 def test_create_order_returns_201(client):

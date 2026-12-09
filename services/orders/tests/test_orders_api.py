@@ -9,8 +9,8 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from orders.main import app
 
+from orders.main import app
 
 client = TestClient(app)
 
@@ -26,7 +26,7 @@ def test_create_order_returns_201(client):
     assert body["account_id"] == payload["account_id"]
     assert body["item"] == payload["item"]
     assert body["quantity"] == payload["quantity"]
-    
+
 
 @pytest.mark.parametrize(
     "broken_field",

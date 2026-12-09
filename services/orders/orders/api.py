@@ -1,6 +1,6 @@
 """Запросы, которые умеет обрабатывать сервис заказов."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from orders.db import get_session
@@ -22,6 +22,15 @@ def create_order(payload: OrderCreate, session: Session = Depends(get_session)) 
     session.commit()
     session.refresh(order)
     return order
+
+
+@router.get("", response_model=list[OrderRead])
+def list_orders(
+    account_id: int,
+    limit: int = Query(default=100, ge=1, le=1000),
+    db: Session = Depends(get_session),
+):
+    return db.query(Order).filter(Order.account_id == account_id).limit(limit).all()
 
 
 @router.get(

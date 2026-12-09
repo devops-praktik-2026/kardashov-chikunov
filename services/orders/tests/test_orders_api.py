@@ -8,11 +8,6 @@
 """
 
 import pytest
-from fastapi.testclient import TestClient
-
-from orders.main import app
-
-client = TestClient(app)
 
 
 def test_create_order_returns_201(client):
@@ -65,3 +60,25 @@ def test_get_order_by_id_returns_200(client):
 def test_get_order_not_found_returns_404(client):
     response = client.get("/orders/99999")
     assert response.status_code == 404
+
+
+def test_list_orders_by_account_returns_200(client, order_payload):
+    client.post("/orders", json=order_payload)
+    client.post("/orders", json={**order_payload, "item": "second"})
+    response = client.get(f"/orders?account_id={order_payload['account_id']}")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_list_orders_empty_returns_200(client):
+    response = client.get("/orders?account_id=999")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_orders_respects_limit(client, order_payload):
+    for i in range(3):
+        client.post("/orders", json={**order_payload, "item": f"item{i}"})
+    response = client.get(f"/orders?account_id={order_payload['account_id']}&limit=2")
+    assert response.status_code == 200
+    assert len(response.json()) == 2

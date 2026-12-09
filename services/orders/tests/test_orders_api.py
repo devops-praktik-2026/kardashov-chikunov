@@ -9,7 +9,6 @@
 
 import pytest
 
-from orders.main import app
 
 def test_create_order_returns_201(client):
     payload = {"account_id": 1, "item": "Кофемолка", "quantity": 2}

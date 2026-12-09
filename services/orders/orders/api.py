@@ -1,6 +1,6 @@
 """Запросы, которые умеет обрабатывать сервис заказов."""
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from orders.db import get_session
@@ -31,3 +31,18 @@ def list_orders(
     db: Session = Depends(get_session),
 ):
     return db.query(Order).filter(Order.account_id == account_id).limit(limit).all()
+
+
+@router.get(
+    "/{order_id}",
+    response_model=OrderRead,
+    summary="Получить заказ по номеру",
+)
+def get_order(order_id: int, session: Session = Depends(get_session)) -> Order:
+    order = session.get(Order, order_id)
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"order {order_id} not found",
+        )
+    return order

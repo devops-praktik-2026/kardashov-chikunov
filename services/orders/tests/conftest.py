@@ -34,3 +34,13 @@ def client(tmp_path):
 def order_payload():
     """Пример правильного заказа для тестов."""
     return {"account_id": 1, "item": "book", "quantity": 2}
+
+
+@pytest.fixture(autouse=True)
+def mock_ensure_account_exists(monkeypatch):
+    """Автоматически подменяет проверку аккаунта, чтобы тесты не ходили в сеть."""
+
+    def mock_check(account_id: int) -> None:
+        return None  # Всегда говорим, что аккаунт существует
+
+    monkeypatch.setattr("orders.api.ensure_account_exists", mock_check)

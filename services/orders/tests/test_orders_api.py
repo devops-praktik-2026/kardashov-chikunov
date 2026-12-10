@@ -82,3 +82,35 @@ def test_list_orders_respects_limit(client, order_payload):
     response = client.get(f"/orders?account_id={order_payload['account_id']}&limit=2")
     assert response.status_code == 200
     assert len(response.json()) == 2
+
+
+def test_create_order_with_nonexistent_account_returns_404(client, monkeypatch):
+    from fastapi import HTTPException, status
+
+    def mock_check(account_id: int) -> None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"account {account_id} not found",
+        )
+
+    monkeypatch.setattr("orders.api.ensure_account_exists", mock_check)
+
+    payload = {"account_id": 99999, "item": "Кофемолка", "quantity": 2}
+    response = client.post("/orders", json=payload)
+    assert response.status_code == 404
+
+
+def test_create_order_with_accounts_service_unavailable_returns_503(client, monkeypatch):
+    from fastapi import HTTPException, status
+
+    def mock_check(account_id: int) -> None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Сервис клиентов не отвечает",
+        )
+
+    monkeypatch.setattr("orders.api.ensure_account_exists", mock_check)
+
+    payload = {"account_id": 1, "item": "Кофемолка", "quantity": 2}
+    response = client.post("/orders", json=payload)
+    assert response.status_code == 503

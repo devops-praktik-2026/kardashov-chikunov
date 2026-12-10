@@ -68,7 +68,7 @@ jobs:
         run: docker build -t accounts:ci ./services/accounts
 
       - name: Собрать образ сервиса заказов
-        run: docker build -t orders:ci ./services/orders
+        run: docker build -t orders:ci -f services/orders/Dockerfile .
 
       - name: Показать размеры образов
         run: docker images --format "{{.Repository}}:{{.Tag}}  {{.Size}}" | grep ':ci'
@@ -109,6 +109,7 @@ jobs:
         run: |
           IMAGE=ghcr.io/${{ github.repository }}/orders
           SRC=${{ github.server_url }}/${{ github.repository }}
-          docker build -t "${IMAGE}:${{ github.sha }}" \
-            --label org.opencontainers.image.source=$SRC services/orders
+          docker build -t "$IMAGE:${{ github.sha }}" \
+            --label org.opencontainers.image.source=$SRC \
+            -f services/orders/Dockerfile .
           docker push "${IMAGE}:${{ github.sha }}"

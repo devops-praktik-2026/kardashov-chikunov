@@ -35,7 +35,9 @@ services:
              uvicorn accounts.main:app --host 0.0.0.0 --port 8000"
 
   orders:
-    build: ./services/orders
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
     environment:
       ACCOUNTS_URL: http://accounts:8000
     depends_on:

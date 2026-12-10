@@ -114,3 +114,23 @@ def test_create_order_with_accounts_service_unavailable_returns_503(client, monk
     payload = {"account_id": 1, "item": "Кофемолка", "quantity": 2}
     response = client.post("/orders", json=payload)
     assert response.status_code == 503
+
+
+def test_create_order_when_accounts_down_returns_503(client, order_payload, monkeypatch):
+    from fastapi import HTTPException, status
+
+    from orders import api
+
+    def raise_service_unavailable(*args, **kwargs):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Сервис клиентов не отвечает",
+        )
+
+    # Подменяем функцию ensure_account_exists прямо в модуле api
+    monkeypatch.setattr(api, "ensure_account_exists", raise_service_unavailable)
+
+    response = client.post("/orders", json=order_payload)
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Сервис клиентов не отвечает"
